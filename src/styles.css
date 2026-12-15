@@ -1,0 +1,63 @@
+:root {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --text: #f1f1f1;
+  --muted: #a0a0a0;
+  --accent: #e50914;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.header {
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+.header h1 { margin: 0; color: var(--accent); }
+
+main { padding: 2rem; }
+
+.status { text-align: center; color: var(--muted); }
+
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  padding-bottom: 0.75rem;
+  transition: transform 0.2s;
+}
+.card:hover { transform: scale(1.04); }
+.card img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #2a2a2a; }
+.card h2 { font-size: 1rem; margin: 0.75rem 0.75rem 0.25rem; }
+.card p { margin: 0 0.75rem; }
+.card__artist { color: var(--muted); font-size: 0.9rem; }
+.card__year { color: var(--accent); font-size: 0.85rem; margin-top: 0.25rem; }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.pagination button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.pagination button:disabled { background: #333; color: var(--muted); cursor: not-allowed; }
