@@ -1,8 +1,8 @@
 import type { Song, SongPage } from "./types";
 
 const BASE_URL = "https://itunes.apple.com/search";
-const SEARCH_TERM = "jazz";
 export const PAGE_SIZE = 12;
+const MAX_RESULTS = 200; // máximo que permite iTunes por petición
 
 interface ApiTrack {
   trackId: number;
@@ -26,21 +26,30 @@ function toSong(t: ApiTrack): Song {
   };
 }
 
+// iTunes Search no tiene "charts": el carrusel inicial usa una búsqueda por defecto.
+const FEATURED_TERM = "top hits";
+
+export async function fetchFeatured(): Promise<Song[]> {
+  const { songs } = await fetchSongs(FEATURED_TERM, 1);
+  return songs;
+}
+
 // iTunes no devuelve el total de resultados: se pide uno de más para saber si hay página siguiente.
-export async function fetchSongs(page: number): Promise<SongPage> {
-  const offset = (page - 1) * PAGE_SIZE;
+export async function fetchSongs(term: string, page: number): Promise<SongPage> {
+  const start = (page - 1) * PAGE_SIZE;
+  const end = page * PAGE_SIZE;
   const params = new URLSearchParams({
-    term: SEARCH_TERM,
+    term,
     media: "music",
     entity: "song",
-    limit: String(PAGE_SIZE + 1),
-    offset: String(offset),
+    // iTunes ignora "offset": se piden los resultados hasta esta página (+1) y se recorta aquí.
+    limit: String(Math.min(end + 1, MAX_RESULTS)),
   });
   const res = await fetch(`${BASE_URL}?${params}`);
   if (!res.ok) throw new Error(`Error ${res.status} al consultar la API`);
   const data: ApiResponse = await res.json();
   return {
-    songs: data.results.slice(0, PAGE_SIZE).map(toSong),
-    hasNext: data.results.length > PAGE_SIZE,
+    songs: data.results.slice(start, end).map(toSong),
+    hasNext: data.results.length > end,
   };
 }
